@@ -152,7 +152,7 @@ function PipelineView({ data, p }: { data: DpfpData; p: Pipeline }) {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-3">
-            {[day.p, day.p2, day.p3].map((v, i) => {
+            {[day.p, day.p2, day.p3].filter(Number.isFinite).map((v, i) => {
               const h = horizon(i + 1);
               return (
                 <div key={i} className={cn("panel p-3", v >= th && "bg-alert-soft border-alert/40")}>

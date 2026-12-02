@@ -212,7 +212,7 @@ function Kpi({
 
 function NextThree({ r, date, th }: { r: PipelineRow; date: string; th: number }) {
   if (!r.day) return <span className="text-muted-foreground">–</span>;
-  const vals = [r.day.p, r.day.p2, r.day.p3];
+  const vals = [r.day.p, r.day.p2, r.day.p3].filter(Number.isFinite);
   return (
     <div className="flex gap-3">
       {vals.map((v, i) => (
@@ -247,7 +247,7 @@ function NameCell({ r }: { r: PipelineRow }) {
 function StatusCell({ r }: { r: PipelineRow }) {
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      {r.status ? <StatusChip status={r.status} /> : <Chip>No run</Chip>}
+      {r.status ? <StatusChip status={r.status} /> : <Chip>{r.p.days.length ? "No run" : "Awaiting first forecast"}</Chip>}
       {r.p.lowconf && <LowConfTag />}
     </div>
   );
