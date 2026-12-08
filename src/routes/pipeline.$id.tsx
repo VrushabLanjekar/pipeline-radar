@@ -9,6 +9,7 @@ import {
   backtest,
   dayIndex,
   dayOutcome,
+  type Outcome,
   dayStatus,
   failTypeWords,
   reasonSignal,
@@ -16,7 +17,8 @@ import {
   signalLevel,
   SIGNALS,
 } from "@/lib/dpfp/logic";
-import { dataQuery } from "@/lib/dpfp/queries";
+import { dataQuery, LOG_URL } from "@/lib/dpfp/queries";
+import { csvToObjects } from "@/lib/dpfp/csv";
 import type { DpfpData, Pipeline } from "@/lib/dpfp/types";
 import { QueryGate } from "@/components/radar/states";
 import {
@@ -86,6 +88,33 @@ function PipelineView({ data, p }: { data: DpfpData; p: Pipeline }) {
   const [compare, setCompare] = useState(false);
   const [signal, setSignal] = useState<number | null>(null);
   const other = data.pipelines.find((x) => x.id !== p.id);
+
+  const audit = useQuery({
+    queryKey: ["dpfp", "live-forecast-evaluation"],
+    enabled: p.id === "lucknow",
+    staleTime: 5 * 60_000,
+    queryFn: async () => {
+      const url = new URL("live_forecast_evaluation.csv", LOG_URL);
+      const response = await fetch(url, { cache: "no-cache" });
+      if (!response.ok) throw new Error(`Forecast audit returned ${response.status}`);
+      return csvToObjects(await response.text()).rows;
+    },
+  });
+  const recordedOutcomes = useMemo(() => {
+    const labels: Record<string, Outcome> = { TP: "hit", FN: "missed", FP: "false_alarm", TN: "quiet" };
+    const outcomes = new Map<string, Outcome>();
+    for (const row of audit.data ?? []) {
+      if (row.pipeline === p.id && row.status === "scored" && labels[row.classification]) {
+        outcomes.set(`${row.made_from}/${row.for_date}`, labels[row.classification]);
+      }
+    }
+    return outcomes;
+  }, [audit.data, p.id]);
+  const outcomeFor = (i: number, threshold: number): Outcome => {
+    if (p.id !== "lucknow") return dayOutcome(p.days, i, threshold);
+    const source = p.days[i]?.d;
+    return source ? recordedOutcomes.get(`${source}/${addDays(source, 1)}`) ?? "pending" : "pending";
+  };
 
   const idx = dayIndex(p, date);
   const day = idx >= 0 ? p.days[idx] : undefined;
@@ -251,7 +280,7 @@ function PipelineView({ data, p }: { data: DpfpData; p: Pipeline }) {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <DayPanel p={p} idx={idx} th={th} onReason={setSignal} />
+        <DayPanel p={p} idx={idx} th={th} outcome={outcomeFor(idx, th)} onReason={setSignal} />
         <section className="panel p-4">
           <SectionTitle>Signals on {fmtDay(date)}</SectionTitle>
           {signal !== null ? (
@@ -325,7 +354,7 @@ function PipelineView({ data, p }: { data: DpfpData; p: Pipeline }) {
                   </span>
                   <span className="flex items-center gap-3">
                     <span className="font-mono text-xs text-alert-ink">{pct(d.p)}</span>
-                    <OutcomeBadge outcome={dayOutcome(p.days, i, line)} short />
+                    <OutcomeBadge outcome={outcomeFor(i, line)} short />
                   </span>
                 </button>
               </li>
@@ -369,11 +398,13 @@ function DayPanel({
   idx,
   th,
   onReason,
+  outcome,
 }: {
   p: Pipeline;
   idx: number;
   th: number;
   onReason: (i: number) => void;
+  outcome: Outcome;
 }) {
   const { date } = useAsOf();
   const day = idx >= 0 ? p.days[idx] : undefined;
@@ -384,7 +415,6 @@ function DayPanel({
         <p className="text-sm text-muted-foreground">No run recorded on this date.</p>
       </section>
     );
-  const outcome = dayOutcome(p.days, idx, th);
   const tw = failTypeWords(day.t);
   return (
     <section className="panel p-4">
