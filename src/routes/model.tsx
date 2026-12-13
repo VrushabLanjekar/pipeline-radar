@@ -153,7 +153,7 @@ function Model({ data }: { data: DpfpData }) {
           <SectionTitle>How it works</SectionTitle>
           <ol className="space-y-2 text-sm">
             {[
-              ["08:00 IST", "Each pipeline fetches yesterday's air-quality data from its source API."],
+              ["08:05 IST", "Each pipeline fetches yesterday's air-quality data from its source API. GitHub can start the scheduled run hours late."],
               ["Checks", "Data checks look for missing rows, broken values, drift and a slow source."],
               ["Forecast", "The model scores the risk that each of the next 3 runs fails."],
               ["Sunday", "The model is retrained every week on all runs so far."],
