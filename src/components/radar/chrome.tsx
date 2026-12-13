@@ -44,7 +44,7 @@ function Freshness() {
           data through <span className="text-foreground">{fmtShort(data.data_through)}</span>
           {now && (
             <span className="hidden sm:inline">
-              {" · "}next update in{" "}
+              {" · "}next scheduled run in{" "}
               <span className="text-foreground">{fmtCountdown(nextUpdate(now).getTime() - now.getTime())}</span>
             </span>
           )}

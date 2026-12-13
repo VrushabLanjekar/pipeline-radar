@@ -420,7 +420,7 @@ function DayPanel({
     <section className="panel p-4">
       <SectionTitle
         aside={
-          <Chip tone="outline">{day.logged ? "Saved that morning" : "Scored afterwards"}</Chip>
+          <Chip tone="outline">{day.logged ? "Saved when made" : "Scored afterwards"}</Chip>
         }
       >
         Day panel · <span className="font-mono">{fmtDay(date)}</span>
