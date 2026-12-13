@@ -53,10 +53,10 @@ export function weekdayIndexMon(date: string): number {
   return (toUTC(date).getUTCDay() + 6) % 7;
 }
 
-/** Next 08:00 IST (02:30 UTC) strictly after `now`. */
+/** Next scheduled run, 08:05 IST (02:35 UTC), strictly after `now`. GitHub can start it hours later. */
 export function nextUpdate(now: Date): Date {
   const t = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 2, 30, 0),
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 2, 35, 0),
   );
   if (t.getTime() <= now.getTime()) t.setUTCDate(t.getUTCDate() + 1);
   return t;
