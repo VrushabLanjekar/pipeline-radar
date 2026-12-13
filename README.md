@@ -3,7 +3,7 @@
 Web dashboard for the DPFP project (Data-Pipeline Failure Prediction): it shows which data pipelines are likely to fail on their next daily run, why, and how past forecasts turned out.
 
 - Pipeline, model and data: https://github.com/VrushabLanjekar/DPFP-Project
-- Data the app reads (rebuilt every day at 08:00 IST by GitHub Actions): https://raw.githubusercontent.com/VrushabLanjekar/DPFP-Project/main/dashboard/data.json
+- Data the app reads (rebuilt by GitHub Actions, scheduled daily at 08:05 IST; GitHub can start the run hours late): https://raw.githubusercontent.com/VrushabLanjekar/DPFP-Project/main/dashboard/data.json
 
 The app has no backend or database. It loads the public `data.json`, `outputs/forecast_log.csv` and the run logs from the DPFP repo in the browser.
 
@@ -11,7 +11,7 @@ The app has no backend or database. It loads the public `data.json`, `outputs/fo
 
 - **Overview**: all pipelines ranked by next-run risk, with a one-line status.
 - **Pipeline**: risk chart with time travel, alert-line slider, reasons, signals and alert log.
-- **Track record**: forecasts saved the morning they were made, against what happened.
+- **Track record**: forecasts saved when they were made, against what happened. Delhi and Pune use the weekly-retrained dashboard model and Lucknow a frozen Delhi model; this is not the research paper's verified live evaluation.
 - **Calendar**: every daily run since Aug 2022.
 - **Model**: forecast quality, weekly retrain history, how it works.
 - **Add pipeline**: checks a run-log CSV against the required columns.
