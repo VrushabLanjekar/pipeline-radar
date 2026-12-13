@@ -73,9 +73,9 @@ describe("run history status rule", () => {
 });
 
 describe("freshness", () => {
-  it("next update is the next 08:00 IST", () => {
-    expect(nextUpdate(new Date("2026-11-12T13:19:00Z")).toISOString()).toBe("2026-11-13T02:30:00.000Z");
-    expect(nextUpdate(new Date("2026-11-12T01:00:00Z")).toISOString()).toBe("2026-11-12T02:30:00.000Z");
+  it("next scheduled run is the next 08:05 IST", () => {
+    expect(nextUpdate(new Date("2026-11-12T13:19:00Z")).toISOString()).toBe("2026-11-13T02:35:00.000Z");
+    expect(nextUpdate(new Date("2026-11-12T01:00:00Z")).toISOString()).toBe("2026-11-12T02:35:00.000Z");
   });
 
   it("data is late after 30 hours", () => {
