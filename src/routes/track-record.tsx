@@ -57,7 +57,7 @@ function TrackRecord({ data, log }: { data: DpfpData; log: ForecastLogRow[] }) {
       <div>
         <h1 className="text-xl font-semibold tracking-tight md:text-2xl">Track record</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Every forecast here was saved the morning it was made, before the outcome was known.
+          Every forecast here was saved when it was made, before the outcome was known. Delhi and Pune use the weekly-retrained dashboard model and Lucknow a frozen Delhi model, so this page is not the research paper's verified live evaluation.
         </p>
       </div>
 
